@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyCast - Simple & Elegant Weather</title>
+  
+  <!-- SEO Optimization -->
+  <meta name="description" content="Get instant weather conditions and forecasts for any city worldwide with SkyCast. Simple, clean, and beautiful weather tracking.">
+  <meta name="keywords" content="weather app, skycast, city weather, weather forecast, real-time weather">
+  
+  <!-- Google Fonts - Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app-container" class="app-bg-default">
+    <!-- Ambient light glow backgrounds -->
+    <div class="blob-glow blob-1"></div>
+    <div class="blob-glow blob-2"></div>
+    
+    <div class="app-wrapper">
+      <!-- Header -->
+      <header class="app-header">
+        <div class="logo-area">
+          <i data-lucide="cloud-sun" class="logo-icon"></i>
+          <h1>SkyCast</h1>
+        </div>
+        <p class="tagline">Simple, clean, and real-time weather tracking</p>
+      </header>
+
+      <!-- Search Section -->
+      <section class="search-section">
+        <form id="search-form" class="search-box" action="/" method="get">
+          <i data-lucide="search" class="search-icon"></i>
+          <input 
+            type="text" 
+            id="city-input" 
+            name="city"
+            placeholder="Search for any city (e.g. London, Tokyo, Paris)..." 
+            autocomplete="off"
+            value="{{ query | default('') }}"
+            aria-label="Search city for weather info"
+          >
+          <button type="submit" class="search-submit-btn">Search</button>
+        </form>
+      </section>
+
+      {% if error %}
+      <div id="error-card" class="error-state">
+        <i data-lucide="alert-circle" class="error-icon"></i>
+        <h3>Unable to load weather</h3>
+        <p id="error-text">{{ error }}</p>
+      </div>
+      {% endif %}
+
+      {% if weather %}
+      <main id="weather-dashboard" class="weather-dashboard">
+        <!-- Main Weather Highlight -->
+        <section class="main-card glass-panel">
+          <div class="main-card-header">
+            <div>
+              <h2 id="location-name">{{ weather.location.name }}</h2>
+              <p id="location-country" class="location-country">{{ weather.location.country }}</p>
+            </div>
+            <div id="current-date" class="date-badge">{{ weather.current.date }}</div>
+          </div>
+          
+          <div class="main-card-body">
+            <div class="temp-section">
+              <span id="current-temp" class="temp-val">{{ weather.current.temperature }}</span>
+              <span class="temp-unit">°C</span>
+            </div>
+            <div class="condition-section">
+              <div id="weather-icon-container" class="weather-icon-large">
+                <i data-lucide="{{ weather.current.icon }}" class="icon-hero"></i>
+              </div>
+              <span id="weather-desc" class="weather-desc">{{ weather.current.description }}</span>
+            </div>
+          </div>
+
+          <div class="main-card-footer">
+            <div class="min-max-badge">
+              <i data-lucide="arrow-up" class="range-icon max-icon"></i>
+              <span>High: <strong id="temp-max">{{ weather.daily.max }}°C</strong></span>
+            </div>
+            <div class="min-max-badge">
+              <i data-lucide="arrow-down" class="range-icon min-icon"></i>
+              <span>Low: <strong id="temp-min">{{ weather.daily.min }}°C</strong></span>
+            </div>
+            <div class="feels-like-badge">
+              <span>Feels like: <strong id="feels-like">{{ weather.current.apparent_temperature }}°C</strong></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Secondary Weather Details -->
+        <section class="details-section">
+          <!-- Humidity Card -->
+          <div class="detail-card glass-panel">
+            <div class="detail-header">
+              <span>Humidity</span>
+              <i data-lucide="droplet" class="detail-icon icon-humidity"></i>
+            </div>
+            <div class="detail-body">
+              <span id="humidity-value" class="detail-val">{{ weather.current.humidity }}</span>
+              <span class="detail-unit">%</span>
+            </div>
+          </div>
+
+          <!-- Wind Card -->
+          <div class="detail-card glass-panel">
+            <div class="detail-header">
+              <span>Wind Speed</span>
+              <i data-lucide="wind" class="detail-icon icon-wind"></i>
+            </div>
+            <div class="detail-body">
+              <span id="wind-speed-value" class="detail-val">{{ weather.current.wind_speed }}</span>
+              <span class="detail-unit">km/h</span>
+            </div>
+          </div>
+
+          <!-- Air Pressure Card -->
+          <div class="detail-card glass-panel">
+            <div class="detail-header">
+              <span>Pressure</span>
+              <i data-lucide="gauge" class="detail-icon icon-pressure"></i>
+            </div>
+            <div class="detail-body">
+              <span id="pressure-value" class="detail-val">{{ weather.current.pressure }}</span>
+              <span class="detail-unit">hPa</span>
+            </div>
+          </div>
+
+          <!-- UV Index Card -->
+          <div class="detail-card glass-panel">
+            <div class="detail-header">
+              <span>UV Index</span>
+              <i data-lucide="sun" class="detail-icon icon-uv"></i>
+            </div>
+            <div class="detail-body">
+              <span id="uv-value" class="detail-val">{{ weather.daily.uv_index_max }}</span>
+              <span class="detail-unit">/ 10</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5-Day Forecast -->
+        <section class="forecast-section glass-panel">
+          <h3>5-Day Forecast</h3>
+          <div id="forecast-container" class="forecast-list">
+            {% for day in weather.daily.forecast %}
+            <div class="forecast-item glass-panel">
+              <span class="forecast-day">{{ day.day }}</span>
+              <i data-lucide="{{ day.icon }}" class="forecast-icon"></i>
+              <span class="forecast-temp">{{ day.max }}° / {{ day.min }}°</span>
+            </div>
+            {% endfor %}
+          </div>
+        </section>
+      </main>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Lucide Icons Library -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.lucide) {
+        window.lucide.replace();
+      }
+    });
+  </script>
+</body>
+</html>
